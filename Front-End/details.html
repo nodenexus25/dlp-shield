@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Scan Details - SentinelOneX</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body class="bg-gray-100 text-gray-800 px-4 py-6">
+
+  <div class="max-w-7xl mx-auto">
+    <!-- Header -->
+    <div class="bg-white shadow-lg rounded-lg p-6 mb-6">
+      <div class="flex justify-between items-center">
+        <div>
+          <h1 class="text-3xl font-bold text-gray-900">Scan Details Report</h1>
+          <p class="text-gray-600 mt-1">Comprehensive analysis of file security assessment</p>
+        </div>
+        <button onclick="window.history.back()" 
+                class="bg-gray-600 hover:bg-gray-700 text-white px-4 py-2 rounded-lg transition">
+          <i class="fas fa-arrow-left mr-2"></i>Back to Dashboard
+        </button>
+      </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      
+      <!-- Left Column - File Info & Summary -->
+      <div class="lg:col-span-1 space-y-6">
+        
+        <!-- File Information -->
+        <div class="bg-white shadow-lg rounded-lg p-6">
+          <h2 class="text-xl font-semibold mb-4 flex items-center">
+            <i class="fas fa-file-alt mr-2 text-blue-600"></i>File Information
+          </h2>
+          <div class="space-y-3">
+            <div>
+              <span class="text-sm text-gray-600">File Name:</span>
+              <p id="fileName" class="font-medium text-gray-900">Loading...</p>
+            </div>
+            <div>
+              <span class="text-sm text-gray-600">File Type:</span>
+              <p id="fileType" class="font-medium text-gray-900">Loading...</p>
+            </div>
+            <div>
+              <span class="text-sm text-gray-600">File Size:</span>
+              <p id="fileSize" class="font-medium text-gray-900">Loading...</p>
+            </div>
+            <div>
+              <span class="text-sm text-gray-600">Scan ID:</span>
+              <p id="scanId" class="font-medium text-gray-900">Loading...</p>
+            </div>
+            <div>
+              <span class="text-sm text-gray-600">Scan Status:</span>
+              <span id="scanStatusBadge" class="ml-2 px-2 py-1 rounded-full text-sm font-medium">Loading...</span>
+            </div>
+            <div>
+              <span class="text-sm text-gray-600">Scan Duration:</span>
+              <p id="scanDuration" class="font-medium text-gray-900">Loading...</p>
+            </div>
+            <div>
+              <span class="text-sm text-gray-600">Scan Date:</span>
+              <p id="scanTimestamp" class="font-medium text-gray-900">Loading...</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Summary Counts -->
+        <div class="bg-white shadow-lg rounded-lg p-6">
+          <h2 class="text-xl font-semibold mb-4 flex items-center">
+            <i class="fas fa-chart-bar mr-2 text-green-600"></i>Summary
+          </h2>
+          <div class="grid grid-cols-2 gap-4">
+            <div class="text-center">
+              <div id="criticalCount" class="text-2xl font-bold text-red-600">0</div>
+              <div class="text-sm text-gray-600">Critical</div>
+            </div>
+            <div class="text-center">
+              <div id="warningCount" class="text-2xl font-bold text-yellow-600">0</div>
+              <div class="text-sm text-gray-600">Warnings</div>
+            </div>
+            <div class="text-center">
+              <div id="safeCount" class="text-2xl font-bold text-green-600">0</div>
+              <div class="text-sm text-gray-600">Safe</div>
+            </div>
+            <div class="text-center">
+              <div id="confidenceScore" class="text-2xl font-bold text-blue-600">0%</div>
+              <div class="text-sm text-gray-600">Confidence</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Download Section -->
+        <div class="bg-white shadow-lg rounded-lg p-6">
+          <h2 class="text-xl font-semibold mb-4 flex items-center">
+            <i class="fas fa-download mr-2 text-purple-600"></i>Actions
+          </h2>
+          <a id="download-btn" href="#" class="w-full inline-block px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-center transition">
+            <i class="fas fa-download mr-2"></i>Download File
+          </a>
+        </div>
+      </div>
+
+      <!-- Right Column - Detailed Analysis -->
+      <div class="lg:col-span-2 space-y-6">
+        
+        <!-- Pattern Matches -->
+        <div class="bg-white shadow-lg rounded-lg p-6">
+          <h2 class="text-xl font-semibold mb-4 flex items-center">
+            <i class="fas fa-search mr-2 text-red-600"></i>Pattern Matches
+          </h2>
+          <div id="patternResults" class="space-y-3">
+            Loading pattern analysis...
+          </div>
+        </div>
+
+        <!-- NLP Analysis -->
+        <div class="bg-white shadow-lg rounded-lg p-6">
+          <h2 class="text-xl font-semibold mb-4 flex items-center">
+            <i class="fas fa-brain mr-2 text-purple-600"></i>NLP Content Analysis
+          </h2>
+          <div id="nlpResults">
+            Loading NLP analysis...
+          </div>
+        </div>
+
+        <!-- Risk Assessment -->
+        <div class="bg-white shadow-lg rounded-lg p-6">
+          <h2 class="text-xl font-semibold mb-4 flex items-center">
+            <i class="fas fa-exclamation-triangle mr-2 text-orange-600"></i>Risk Assessment
+          </h2>
+          <div id="riskResults">
+            Loading risk assessment...
+          </div>
+        </div>
+
+        <!-- Technical Analysis -->
+        <div class="bg-white shadow-lg rounded-lg p-6">
+          <h2 class="text-xl font-semibold mb-4 flex items-center">
+            <i class="fas fa-cogs mr-2 text-indigo-600"></i>Technical Analysis
+          </h2>
+          
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+              <h3 class="font-semibold mb-3">Scan Engines Used</h3>
+              <div id="scanEnginesContainer" class="space-y-2 text-sm">
+                Loading scan engines...
+              </div>
+            </div>
+            <div>
+              <h3 class="font-semibold mb-3">Processing Details</h3>
+              <div id="processingDetailsContainer" class="space-y-2 text-sm">
+                Loading processing details...
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Charts -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="bg-white shadow-lg rounded-lg p-6">
+            <h2 class="text-xl font-semibold mb-4 flex items-center">
+              <i class="fas fa-chart-pie mr-2 text-blue-600"></i>Threat Distribution
+            </h2>
+            <canvas id="threatChart" width="300" height="300"></canvas>
+          </div>
+          <div class="bg-white shadow-lg rounded-lg p-6">
+            <h2 class="text-xl font-semibold mb-4 flex items-center">
+              <i class="fas fa-chart-bar mr-2 text-green-600"></i>Confidence Scores
+            </h2>
+            <canvas id="confidenceChart" width="300" height="300"></canvas>
+          </div>
+        </div>
+
+        <!-- Recommendations -->
+        <div class="bg-white shadow-lg rounded-lg p-6">
+          <h2 class="text-xl font-semibold mb-4 flex items-center">
+            <i class="fas fa-lightbulb mr-2 text-yellow-600"></i>Recommendations
+          </h2>
+          <div id="recommendationsContainer" class="space-y-3">
+            Loading recommendations...
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/details-enhanced-fixed.js"></script>
+</body>
+</html>

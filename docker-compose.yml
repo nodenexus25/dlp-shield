@@ -1,0 +1,65 @@
+version: '3.8'
+
+services:
+  dlp-backend:
+    build: ./Back-end
+    ports:
+      - "8000:8000"
+    environment:
+      - SQLALCHEMY_DATABASE_URL=postgresql://dlpuser:dlppassword@postgres:5432/dlp_shield
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+    volumes:
+      - ./Back-end/uploads:/app/uploads
+      - ./Back-end/quarantine:/app/quarantine
+      - ./Back-end/logs:/app/logs
+      - ./Back-end/models:/app/models
+    depends_on:
+      - postgres
+      - redis
+    restart: unless-stopped
+    networks:
+      - dlp-network
+
+  dlp-frontend:
+    image: nginx:alpine
+    ports:
+      - "80:80"
+    volumes:
+      - ./Front-End:/usr/share/nginx/html
+      - ./nginx.conf:/etc/nginx/nginx.conf
+    depends_on:
+      - dlp-backend
+    restart: unless-stopped
+    networks:
+      - dlp-network
+
+  postgres:
+    image: postgres:15-alpine
+    environment:
+      - POSTGRES_DB=dlp_shield
+      - POSTGRES_USER=dlpuser
+      - POSTGRES_PASSWORD=dlppassword
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./Back-end/init.sql:/docker-entrypoint-initdb.d/init.sql
+    restart: unless-stopped
+    networks:
+      - dlp-network
+
+  redis:
+    image: redis:7-alpine
+    command: redis-server --appendonly yes
+    volumes:
+      - redis_data:/data
+    restart: unless-stopped
+    networks:
+      - dlp-network
+
+volumes:
+  postgres_data:
+  redis_data:
+
+networks:
+  dlp-network:
+    driver: bridge

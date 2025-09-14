@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <title>DLP Shield | Upload & Scan</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class'
+    };
+  </script>
+  <style>
+    #splash {
+      animation: fadeOut 1s ease-in-out 2s forwards;
+    }
+    @keyframes fadeOut {
+      to {
+        opacity: 0;
+        visibility: hidden;
+      }
+    }
+  </style>
+</head>
+<body class="bg-gray-900 dark:bg-gray-900 text-white dark:text-white transition">
+
+  <!-- Splash Screen -->
+  <div id="splash" class="fixed inset-0 flex items-center justify-center bg-black z-50">
+    <div class="text-center animate-pulse">
+      <h1 class="text-5xl font-extrabold text-blue-500">🛡️ DLP Shield</h1>
+      <p class="text-gray-400 mt-2 text-lg">Securing Your Data</p>
+    </div>
+  </div>
+
+
+ <!-- Navbar -->
+<nav class="bg-gray-950 border-b border-gray-800 shadow z-40 relative">
+  <div class="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
+    <div class="flex items-center space-x-3">
+      <span class="text-2xl font-bold text-blue-500">🛡️ DLP Shield</span>
+    </div>
+    <div class="flex items-center space-x-6 text-sm font-medium">
+      <a href="index.html" class="text-white hover:text-blue-400 focus:outline-none transition">Home</a>
+      <a href="dashboard.html" class="text-white hover:text-blue-400 focus:outline-none transition">Dashboard</a>
+      <a href="alert.html" class="text-white hover:text-blue-400 focus:outline-none transition">Alerts</a>
+      <a href="fake-documents.html" class="text-white hover:text-blue-400 focus:outline-none transition">Fake Docs</a>
+      <a href="leaked-data.html" class="text-blue-400 font-semibold underline focus:outline-none transition">Leaked Data</a>
+    </div>
+  </div>
+</nav>
+
+
+
+  <!-- Main Upload Section -->
+  <div class="flex justify-center items-center min-h-[80vh] px-4">
+    <div class="w-full max-w-2xl bg-gray-800 rounded-2xl shadow-2xl p-10">
+      <div class="text-center mb-8">
+        <h1 class="text-3xl font-bold">📂 Upload a File to Scan</h1>
+        <p class="text-gray-400 mt-1 text-sm">Supports PDF, DOCX, XLSX, TXT, PNG, JPG</p>
+      </div>
+
+      <form id="uploadForm" class="space-y-6">
+        <div class="border border-gray-700 bg-gray-900 p-6 rounded-xl shadow-inner">
+          <label class="block text-gray-300 font-medium mb-2" for="file">Choose File</label>
+          <input type="file" id="file" name="file"
+            class="w-full text-sm text-white file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-blue-600 file:hover:bg-blue-700 file:text-white"
+            required />
+        </div>
+
+        <button type="submit"
+          class="w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white py-3 rounded-xl font-semibold transition">
+          🚀 Upload & Scan
+        </button>
+      </form>
+
+      <div id="result" class="mt-8 hidden p-6 rounded-xl shadow-xl bg-gray-700">
+        <h2 class="text-lg font-bold mb-2">Scan Result</h2>
+        <p id="scanStatus" class="text-2xl font-semibold mb-4"></p>
+        <a href="dashboard.html"
+          class="inline-block mt-2 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-medium">🔍 View Dashboard</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Upload + Theme Logic -->
+  <script src="js/config.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    // Hide splash after 5 sec
+    setTimeout(() => {
+      document.getElementById("splash").style.display = "none";
+    }, 5000);
+
+    // Upload functionality is handled by app.js
+
+    // Theme toggle
+    const toggleButton = document.getElementById("theme-toggle");
+    const htmlElement = document.documentElement;
+
+    const setTheme = (mode) => {
+      if (mode === "dark") {
+        htmlElement.classList.add("dark");
+        localStorage.setItem("theme", "dark");
+      } else {
+        htmlElement.classList.remove("dark");
+        localStorage.setItem("theme", "light");
+      }
+    };
+
+    // Only add event listener if toggle button exists
+    if (toggleButton) {
+      toggleButton.addEventListener("click", () => {
+        const current = localStorage.getItem("theme") === "dark" ? "light" : "dark";
+        setTheme(current);
+      });
+    }
+
+    // On load
+    window.addEventListener("DOMContentLoaded", () => {
+      const theme = localStorage.getItem("theme") || "dark";
+      setTheme(theme);
+    });
+  </script>
+</body>
+</html>

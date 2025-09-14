@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Leaked Data Tracker</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+<body class="bg-gray-900 text-white">
+ <!-- Navbar -->
+<nav class="bg-gray-950 border-b border-gray-800 shadow z-40 relative">
+  <div class="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
+    <div class="flex items-center space-x-3">
+      <span class="text-2xl font-bold text-blue-500">🛡️ DLP Shield</span>
+    </div>
+    <div class="flex items-center space-x-6 text-sm font-medium">
+      <a href="index.html" class="text-white hover:text-blue-400 focus:outline-none transition">Home</a>
+      <a href="dashboard.html" class="text-white hover:text-blue-400 focus:outline-none transition">Dashboard</a>
+      <a href="alert.html" class="text-white hover:text-blue-400 focus:outline-none transition">Alerts</a>
+      <a href="fake-documents.html" class="text-white hover:text-blue-400 focus:outline-none transition">Fake Docs</a>
+      <a href="leaked-data.html" class="text-blue-400 font-semibold underline focus:outline-none transition">Leaked Data</a>
+    </div>
+  </div>
+</nav>
+
+
+  <div class="max-w-3xl mx-auto py-10 px-4">
+    <h1 class="text-3xl font-bold mb-6">💀 Check for Leaked Personal Data</h1>
+
+    <!-- Leak Check Form -->
+    <form id="leakForm" class="bg-gray-800 p-6 rounded-xl space-y-4 shadow-lg">
+      <select id="type" class="w-full text-black p-2 rounded" required>
+        <option value="email">Email</option>
+        <option value="phone">Phone</option>
+        <option value="aadhar">Aadhaar</option>
+        <option value="pan">PAN</option>
+        <option value="passport">Passport</option>
+        <option value="ip">IP Address</option>
+      </select>
+      <input type="text" id="value" placeholder="Enter value..." class="w-full text-black p-2 rounded" required />
+      <input type="email" id="email" placeholder="Optional: Email to receive report" class="w-full text-black p-2 rounded" />
+      <button type="submit" class="bg-blue-600 hover:bg-blue-700 px-5 py-2 rounded font-medium w-full">
+        🔍 Scan for Leaks
+      </button>
+    </form>
+
+    <!-- Result -->
+    <div id="result" class="mt-8 bg-gray-800 p-6 rounded-xl shadow-xl hidden">
+      <h2 class="text-xl font-semibold mb-4">🧾 Leak Report</h2>
+      <p><strong>Status:</strong> <span id="leakStatus" class="font-bold text-lg"></span></p>
+      <p><strong>Total Breaches:</strong> <span id="leakCount"></span></p>
+      <p><strong>Exposed Data Types:</strong> <span id="leakDetails"></span></p>
+
+      <!-- Breach Table -->
+      <div class="mt-6">
+        <h3 class="text-lg font-semibold mb-2">📂 Breached Platforms</h3>
+        <table class="w-full text-sm text-left bg-gray-700 rounded">
+          <thead>
+            <tr class="text-gray-300 border-b border-gray-600">
+              <th class="px-3 py-2">Platform</th>
+              <th class="px-3 py-2">Date</th>
+              <th class="px-3 py-2">Source</th>
+            </tr>
+          </thead>
+          <tbody id="breachTable"></tbody>
+        </table>
+      </div>
+
+      <!-- Chart -->
+      <div class="mt-6">
+        <h3 class="text-lg font-semibold mb-2">📊 Data Types Leaked</h3>
+        <canvas id="leakChart" height="200"></canvas>
+      </div>
+
+      <!-- Recommendation -->
+      <div id="recommendation" class="mt-6 bg-gray-700 p-4 rounded text-sm text-gray-100">
+        <strong>Recommendation:</strong>
+        <p id="leakAdvice" class="mt-1"></p>
+      </div>
+
+      <!-- Actions -->
+      <div class="mt-6 flex flex-col gap-3 sm:flex-row justify-between">
+        <a href="alert.html" class="bg-blue-600 hover:bg-blue-700 px-4 py-2 rounded text-white text-center">
+          🔎 View Full Dashboard
+        </a>
+        <button id="downloadPDF" class="bg-green-600 hover:bg-green-700 px-4 py-2 rounded text-white w-full sm:w-auto">
+          📄 Download Report as PDF
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let chartInstance = null;
+    let currentData = null;
+
+    document.getElementById("leakForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const type = document.getElementById("type").value;
+      const value = document.getElementById("value").value;
+      const email = document.getElementById("email").value;
+
+      const resultBox = document.getElementById("result");
+      const leakStatus = document.getElementById("leakStatus");
+      const leakCount = document.getElementById("leakCount");
+      const leakDetails = document.getElementById("leakDetails");
+      const breachTable = document.getElementById("breachTable");
+      const leakAdvice = document.getElementById("leakAdvice");
+
+      leakStatus.textContent = "⏳ Scanning...";
+      resultBox.classList.remove("hidden");
+      breachTable.innerHTML = "";
+
+      try {
+        const res = await fetch("http://localhost:8000/leaked-data", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ type, value, email })
+        });
+
+        const data = await res.json();
+        currentData = data;
+
+        leakStatus.textContent = data.leak_detected ? "🔴 Leaked" : "🟢 Safe";
+        leakCount.textContent = data.leak_count || 0;
+        leakDetails.textContent = data.data_types?.join(", ") || "Unknown";
+
+        // Advice
+        const adviceMap = {
+          email: "Reset passwords & enable 2FA on all accounts.",
+          phone: "Avoid answering suspicious calls or messages.",
+          aadhar: "Use masked Aadhaar where possible. Report misuse.",
+          pan: "Watch financial activity and credit usage.",
+          passport: "Don't share online. Report misuse if needed.",
+          ip: "Consider changing IP or using a VPN."
+        };
+        leakAdvice.textContent = adviceMap[type] || "Stay cautious and monitor your data.";
+
+        // Breach table rows
+        if (data.platform_details && data.platform_details.length > 0) {
+          data.platform_details.forEach(entry => {
+            const row = `
+              <tr class="border-t border-gray-600 text-sm">
+                <td class="px-3 py-2">${entry.platform}</td>
+                <td class="px-3 py-2">${entry.breach_date || "Unknown"}</td>
+                <td class="px-3 py-2">
+                  <a href="${entry.source || '#'}" target="_blank" class="text-blue-400 underline">Details</a>
+                </td>
+              </tr>`;
+            breachTable.innerHTML += row;
+          });
+        }
+
+        // Chart
+        if (chartInstance) chartInstance.destroy();
+        if (data.data_types && data.data_types.length > 0) {
+          const ctx = document.getElementById("leakChart").getContext("2d");
+          chartInstance = new Chart(ctx, {
+            type: "doughnut",
+            data: {
+              labels: data.data_types,
+              datasets: [{
+                label: "Leaked Data Types",
+                data: data.data_types.map(() => 1),
+                backgroundColor: ["#3B82F6", "#10B981", "#F59E0B", "#EF4444", "#8B5CF6", "#14B8A6"]
+              }]
+            },
+            options: {
+              plugins: {
+                legend: { labels: { color: "white" } }
+              }
+            }
+          });
+        }
+
+        // Optional: Email Result
+        if (email) {
+          await fetch("http://localhost:8000/email-leak-result", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email, type, value, result: data })
+          });
+        }
+      } catch (err) {
+        leakStatus.textContent = "⚠️ Scan failed.";
+        leakAdvice.textContent = "Please check your internet or backend server.";
+      }
+    });
+
+    // PDF Download
+    document.getElementById("downloadPDF").addEventListener("click", () => {
+      if (!currentData) return;
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF();
+
+      doc.setFontSize(16);
+      doc.text("Leak Report", 15, 20);
+
+      doc.setFontSize(12);
+      doc.text(`Status: ${currentData.leak_detected ? "Leaked" : "Safe"}`, 15, 35);
+      doc.text(`Type: ${document.getElementById("type").value}`, 15, 45);
+      doc.text(`Value: ${document.getElementById("value").value}`, 15, 55);
+      doc.text(`Total Breaches: ${currentData.leak_count}`, 15, 65);
+      doc.text(`Leaked Data Types: ${currentData.data_types?.join(", ")}`, 15, 75);
+
+      if (currentData.platform_details) {
+        doc.text("Breached Platforms:", 15, 90);
+        currentData.platform_details.forEach((p, idx) => {
+          const y = 100 + idx * 10;
+          doc.text(`- ${p.platform} (${p.breach_date || "Unknown"})`, 18, y);
+        });
+      }
+
+      doc.save("leak_report.pdf");
+    });
+  </script>
+</body>
+</html>

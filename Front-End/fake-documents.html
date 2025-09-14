@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Fake Document Detector</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+<body class="bg-gray-900 text-white">
+
+  <!-- Navbar -->
+<nav class="bg-gray-950 border-b border-gray-800 shadow z-40 relative">
+  <div class="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
+    <div class="flex items-center space-x-3">
+      <span class="text-2xl font-bold text-blue-500">🛡️ DLP Shield</span>
+    </div>
+    <div class="flex items-center space-x-6 text-sm font-medium">
+      <a href="index.html" class="text-white hover:text-blue-400 focus:outline-none transition">Home</a>
+      <a href="dashboard.html" class="text-white hover:text-blue-400 focus:outline-none transition">Dashboard</a>
+      <a href="alert.html" class="text-white hover:text-blue-400 focus:outline-none transition">Alerts</a>
+      <a href="fake-documents.html" class="text-white hover:text-blue-400 focus:outline-none transition">Fake Docs</a>
+      <a href="leaked-data.html" class="text-blue-400 font-semibold underline focus:outline-none transition">Leaked Data</a>
+    </div>
+  </div>
+</nav>
+
+
+  <!-- Main Section -->
+  <div class="max-w-3xl mx-auto py-10 px-4">
+    <h1 class="text-3xl font-bold mb-6">🧐 Fake Document Analysis</h1>
+
+    <form id="verifyForm" class="bg-gray-800 p-6 rounded-xl space-y-6">
+      <input type="file" id="docFile" accept=".pdf,.jpg,.jpeg,.png" required class="block w-full text-white mb-4" />
+
+      <!-- Preview -->
+      <div id="previewContainer" class="bg-gray-700 p-4 rounded-lg hidden">
+        <h3 class="text-sm text-gray-300 mb-2">Preview:</h3>
+        <img id="previewImage" class="max-w-full max-h-80 rounded border border-gray-600 hidden" />
+        <embed id="previewPDF" class="w-full h-96 rounded border border-gray-600 hidden" type="application/pdf" />
+      </div>
+
+      <button type="submit" class="bg-blue-600 hover:bg-blue-700 px-5 py-2 rounded font-medium">Verify Document</button>
+    </form>
+
+    <!-- Result -->
+    <div id="result" class="mt-6 bg-gray-800 p-6 rounded-xl hidden">
+      <h2 class="text-xl font-semibold mb-4">Result:</h2>
+      <p><strong>Status:</strong> <span id="status" class="font-bold"></span></p>
+      <p><strong>Type:</strong> <span id="docType"></span></p>
+      <p><strong>Reason:</strong> <span id="reason"></span></p>
+      <p><strong>Uploaded At:</strong> <span id="timestamp"></span></p>
+
+      <div class="mt-4 flex space-x-4">
+        <a href="alert.html" class="bg-blue-600 hover:bg-blue-700 px-4 py-2 rounded text-white">🔍 View in Dashboard</a>
+        <button id="exportPDF" class="bg-green-600 hover:bg-green-700 px-4 py-2 rounded text-white">📄 Export as PDF</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const docFile = document.getElementById("docFile");
+    const previewImage = document.getElementById("previewImage");
+    const previewPDF = document.getElementById("previewPDF");
+    const previewContainer = document.getElementById("previewContainer");
+
+    // Preview logic
+    docFile.addEventListener("change", () => {
+      const file = docFile.files[0];
+      if (!file) return;
+
+      const url = URL.createObjectURL(file);
+      previewImage.classList.add("hidden");
+      previewPDF.classList.add("hidden");
+      previewContainer.classList.remove("hidden");
+
+      if (file.type === "application/pdf") {
+        previewPDF.src = url;
+        previewPDF.classList.remove("hidden");
+      } else if (file.type.startsWith("image/")) {
+        previewImage.src = url;
+        previewImage.classList.remove("hidden");
+      }
+    });
+
+    document.getElementById("verifyForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const file = docFile.files[0];
+      const formData = new FormData();
+      formData.append("file", file);
+
+      const res = await fetch("http://localhost:8000/verify-document", {
+        method: "POST",
+        body: formData
+      });
+
+      const data = await res.json();
+      document.getElementById("status").textContent = data.status;
+      document.getElementById("docType").textContent = data.detected_type || "Unknown";
+      document.getElementById("reason").textContent = data.reason || "No issues detected.";
+      document.getElementById("timestamp").textContent = new Date().toLocaleString();
+      document.getElementById("result").classList.remove("hidden");
+
+      // Alert admin if fake
+      if (data.status.toLowerCase() === "fake") {
+        await fetch("http://localhost:8000/send-alert", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            title: "🚨 Fake Document Detected",
+            message: `A fake ${data.detected_type || "document"} was detected. Reason: ${data.reason}`,
+            type: "document",
+            status: data.status,
+            details: data.reason,
+            timestamp: new Date().toISOString()
+          })
+        });
+      }
+
+      // PDF Export logic
+      document.getElementById("exportPDF").onclick = () => {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF();
+
+        doc.setFontSize(16);
+        doc.text("🛡️ Fake Document Analysis Report", 20, 20);
+        doc.setFontSize(12);
+        doc.text(`Status: ${data.status}`, 20, 40);
+        doc.text(`Type: ${data.detected_type}`, 20, 50);
+        doc.text(`Reason: ${data.reason}`, 20, 60);
+        doc.text(`Timestamp: ${new Date().toLocaleString()}`, 20, 70);
+        doc.save("FakeDoc_Report.pdf");
+      };
+    });
+  </script>
+</body>
+</html>
